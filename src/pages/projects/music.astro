@@ -1,11 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackArrow from '../../components/BackArrow.astro';
 ---
 
 <BaseLayout title="music — IGORQ">
   <main class="category-stub">
+    <div class="back-wrap">
+      <BackArrow href="/projects" />
+    </div>
     <p class="label">music</p>
-    <a href="/projects" class="back-link">← back</a>
   </main>
 </BaseLayout>
 
@@ -19,18 +22,21 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     justify-content: center;
     gap: 2rem;
   }
+  .back-wrap {
+    position: fixed;
+    top: 1.5rem;
+    left: 1.75rem;
+    z-index: 10;
+  }
   .label {
     font-size: 18px;
     letter-spacing: 0.1em;
     color: rgba(255, 255, 255, 0.55);
   }
-  .back-link {
-    font-size: 15px;
-    letter-spacing: 0.08em;
-    color: #ffffff;
-    transition: color 0.3s ease;
-  }
-  .back-link:hover {
-    color: #e10a7d;
+  @media (max-width: 768px) {
+    .back-wrap {
+      top: 1rem;
+      left: 1rem;
+    }
   }
 </style>

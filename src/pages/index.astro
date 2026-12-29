@@ -20,14 +20,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     </div>
 
     <nav class="links" aria-label="Nawigacja">
-      <a href="/projects" class="nav-link">projects</a>
+      <a href="/projects" class="nav-link" aria-label="projects">
+        <span class="nav-graphic nav-graphic--projects" aria-hidden="true"></span>
+      </a>
       <a
         href="https://www.instagram.com/igorqiu/"
         target="_blank"
         rel="noopener noreferrer"
         class="nav-link"
+        aria-label="instagram"
       >
-        instagram
+        <span class="nav-graphic nav-graphic--instagram" aria-hidden="true"></span>
       </a>
     </nav>
   </main>
@@ -87,22 +90,46 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   .links {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    gap: 3rem;
+    gap: 2.8rem;
   }
 
   .nav-link {
-    font-family: 'Silkscreen', monospace;
-    font-size: 18px;
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    color: #ffffff;
-    transition: color 0.3s ease;
+    display: inline-flex;
+    align-items: flex-end;
   }
 
-  .nav-link:hover {
-    color: #e10a7d;
+  .nav-graphic {
+    display: block;
+    background-color: #ffffff;
+    -webkit-mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    -webkit-mask-size: contain;
+    mask-repeat: no-repeat;
+    mask-position: center;
+    mask-size: contain;
+    transition: background-color 0.3s ease;
+  }
+
+  .nav-graphic--projects {
+    width: 122px;
+    aspect-ratio: 657 / 184;
+    -webkit-mask-image: url('/images/ui/projects.png');
+    mask-image: url('/images/ui/projects.png');
+  }
+
+  .nav-graphic--instagram {
+    width: 132px;
+    aspect-ratio: 716 / 254;
+    -webkit-mask-image: url('/images/ui/instagram.png');
+    mask-image: url('/images/ui/instagram.png');
+    transform: translateY(-2px);
+  }
+
+  .nav-link:hover .nav-graphic,
+  .nav-link:focus-visible .nav-graphic {
+    background-color: #e10a7d;
   }
 
   @media (max-width: 768px) {
@@ -114,8 +141,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       gap: 2rem;
     }
 
-    .nav-link {
-      font-size: 15px;
+    .nav-graphic--projects {
+      width: 98px;
+    }
+
+    .nav-graphic--instagram {
+      width: 106px;
     }
   }
 

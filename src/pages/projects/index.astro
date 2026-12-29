@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BackArrow from '../../components/BackArrow.astro';
 
 const categories = [
   {
@@ -37,7 +38,9 @@ const categories = [
 
 <BaseLayout title="projects — IGORQ">
   <main class="projects-page">
-    <a href="/" class="back-link">← back</a>
+    <div class="back-wrap">
+      <BackArrow href="/" />
+    </div>
 
     <nav class="notes-row" aria-label="Kategorie projektów">
       {categories.map((item) => (
@@ -49,7 +52,7 @@ const categories = [
         >
           <img
             src={item.src}
-            alt={item.alt}
+            alt=""
             width={item.width}
             height={item.height}
             class="note-img note-img--base"
@@ -106,20 +109,11 @@ const categories = [
     overflow: hidden;
   }
 
-  .back-link {
+  .back-wrap {
     position: fixed;
-    top: 1.75rem;
-    left: 2rem;
-    font-family: 'Silkscreen', monospace;
-    font-size: 15px;
-    letter-spacing: 0.08em;
-    color: #ffffff;
-    transition: color 0.3s ease;
+    top: 1.5rem;
+    left: 1.75rem;
     z-index: 10;
-  }
-
-  .back-link:hover {
-    color: #e10a7d;
   }
 
   .notes-row {
@@ -138,6 +132,8 @@ const categories = [
     display: block;
     width: 100%;
     max-width: 224px;
+    color: transparent;
+    font-size: 0;
   }
 
   .note-card.is-taken {
@@ -249,10 +245,9 @@ const categories = [
       transform: rotate(-8deg);
     }
 
-    .back-link {
-      top: 1.25rem;
-      left: 1.25rem;
-      font-size: 13px;
+    .back-wrap {
+      top: 1rem;
+      left: 1rem;
     }
   }
 </style>
