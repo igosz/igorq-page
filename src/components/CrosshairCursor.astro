@@ -1,0 +1,162 @@
+---
+// Purple (#c900ff) crosshair cursor:
+// Default: full cross (+)
+// Hover on clickable elements: splits into open-center incomplete cross
+---
+
+<div class="crosshair-cursor" id="crosshair-cursor" aria-hidden="true">
+  <span class="arm arm-top"></span>
+  <span class="arm arm-bottom"></span>
+  <span class="arm arm-left"></span>
+  <span class="arm arm-right"></span>
+</div>
+
+<style>
+  .crosshair-cursor {
+    --cursor-color: #c900ff;
+    --arm-thickness: 3px;
+    --arm-length: 13px;
+    --split-gap: 0px;
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 99999;
+    opacity: 0;
+    will-change: transform;
+    filter: drop-shadow(0 0 6px rgba(201, 0, 255, 0.35));
+    transition: opacity 0.15s ease;
+  }
+
+  .crosshair-cursor.is-visible {
+    opacity: 1;
+  }
+
+  .arm {
+    position: absolute;
+    background-color: var(--cursor-color);
+    will-change: transform;
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .arm-top {
+    width: var(--arm-thickness);
+    height: calc(var(--arm-length) + 1.5px);
+    left: calc(var(--arm-thickness) / -2);
+    bottom: -1.5px;
+    transform: translate3d(0, calc(var(--split-gap) * -1), 0);
+  }
+
+  .arm-bottom {
+    width: var(--arm-thickness);
+    height: calc(var(--arm-length) + 1.5px);
+    left: calc(var(--arm-thickness) / -2);
+    top: -1.5px;
+    transform: translate3d(0, var(--split-gap), 0);
+  }
+
+  .arm-left {
+    height: var(--arm-thickness);
+    width: calc(var(--arm-length) + 1.5px);
+    top: calc(var(--arm-thickness) / -2);
+    right: -1.5px;
+    transform: translate3d(calc(var(--split-gap) * -1), 0, 0);
+  }
+
+  .arm-right {
+    height: var(--arm-thickness);
+    width: calc(var(--arm-length) + 1.5px);
+    top: calc(var(--arm-thickness) / -2);
+    left: -1.5px;
+    transform: translate3d(var(--split-gap), 0, 0);
+  }
+
+  .crosshair-cursor.is-hovering {
+    --split-gap: 7px;
+    filter: drop-shadow(0 0 10px rgba(201, 0, 255, 0.65));
+  }
+
+  .crosshair-cursor.is-pressed {
+    --split-gap: 3px;
+  }
+
+  @media (hover: none), (pointer: coarse) {
+    .crosshair-cursor {
+      display: none !important;
+    }
+  }
+</style>
+
+<script>
+  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  if (isFinePointer) {
+    const cursor = document.getElementById('crosshair-cursor');
+
+    if (cursor) {
+      document.documentElement.classList.add('has-custom-cursor');
+
+      const CLICKABLE_SELECTOR =
+        'a, button, [role="button"], input, select, textarea, summary, [data-clickable]';
+
+      let x = -100;
+      let y = -100;
+      let visible = false;
+      let rafId = 0;
+
+      const render = () => {
+        rafId = 0;
+        cursor.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+      };
+
+      const checkClickable = (target: EventTarget | null) => {
+        if (!(target instanceof Element)) {
+          cursor.classList.remove('is-hovering');
+          return;
+        }
+        const hit = target.closest(CLICKABLE_SELECTOR);
+        const isDisabled =
+          hit?.hasAttribute('disabled') || hit?.getAttribute('aria-disabled') === 'true';
+        cursor.classList.toggle('is-hovering', Boolean(hit) && !isDisabled);
+      };
+
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          x = e.clientX;
+          y = e.clientY;
+          if (!visible) {
+            visible = true;
+            cursor.classList.add('is-visible');
+          }
+          if (!rafId) {
+            rafId = requestAnimationFrame(render);
+          }
+          checkClickable(e.target);
+        },
+        { passive: true }
+      );
+
+      window.addEventListener('pointerdown', () => {
+        cursor.classList.add('is-pressed');
+      });
+
+      window.addEventListener('pointerup', () => {
+        cursor.classList.remove('is-pressed');
+      });
+
+      document.addEventListener('pointerleave', () => {
+        visible = false;
+        cursor.classList.remove('is-visible');
+      });
+
+      window.addEventListener('blur', () => {
+        visible = false;
+        cursor.classList.remove('is-visible');
+      });
+    }
+  }
+</script>

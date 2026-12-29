@@ -1,0 +1,394 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const categories = [
+  {
+    slug: 'music',
+    label: 'music',
+    side: 'left',
+    src: '/images/projects/music.png',
+    selectedSrc: '/images/projects/music-selected.png',
+    alt: 'Music',
+    width: 467,
+    height: 505,
+  },
+  {
+    slug: 'fashion-design',
+    label: 'fashion design',
+    side: 'center',
+    src: '/images/projects/fashion-design.png',
+    selectedSrc: '/images/projects/fashion-design-selected.png',
+    alt: 'Fashion Design',
+    width: 478,
+    height: 523,
+  },
+  {
+    slug: 'ceramics',
+    label: 'ceramics',
+    side: 'right',
+    src: '/images/projects/ceramics.png',
+    selectedSrc: '/images/projects/ceramics-selected.png',
+    alt: 'Ceramics',
+    width: 485,
+    height: 509,
+  },
+];
+---
+
+<BaseLayout title="projects — IGORQ">
+  <main class="projects-page">
+    <a href="/" class="back-link">← back</a>
+
+    <nav class="notes-row" aria-label="Kategorie projektów">
+      {categories.map((item) => (
+        <a
+          href={`/projects/${item.slug}`}
+          class={`note-card note-card--${item.slug}`}
+          data-side={item.side}
+          aria-label={item.label}
+        >
+          <img
+            src={item.src}
+            alt={item.alt}
+            width={item.width}
+            height={item.height}
+            class="note-img note-img--base"
+          />
+          <img
+            src={item.selectedSrc}
+            alt=""
+            aria-hidden="true"
+            width={item.width}
+            height={item.height}
+            class="note-img note-img--selected"
+          />
+        </a>
+      ))}
+    </nav>
+  </main>
+
+  <!-- Warstwa animacji ręki zabierającej klikniętą kartkę -->
+  <div id="hand-stage" class="hand-stage" aria-hidden="true">
+    <div id="hand-rig" class="hand-rig">
+      <div id="hand-flip" class="hand-flip">
+        <img
+          id="hand-open"
+          src="/images/hand-open.png"
+          alt=""
+          width="791"
+          height="971"
+          decoding="async"
+          class="hand-sprite"
+        />
+        <img
+          id="hand-closed"
+          src="/images/hand-closed.png"
+          alt=""
+          width="791"
+          height="971"
+          decoding="async"
+          class="hand-sprite hand-sprite--closed"
+        />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  .projects-page {
+    min-height: 100svh;
+    background-color: #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4.5rem clamp(1.25rem, 4vw, 3rem) 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .back-link {
+    position: fixed;
+    top: 1.75rem;
+    left: 2rem;
+    font-family: 'Silkscreen', monospace;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    color: #ffffff;
+    transition: color 0.3s ease;
+    z-index: 10;
+  }
+
+  .back-link:hover {
+    color: #e10a7d;
+  }
+
+  .notes-row {
+    width: 100%;
+    max-width: 1280px;
+    margin-top: -150px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(3rem, 7vw, 7rem);
+    align-items: center;
+    justify-items: center;
+  }
+
+  .note-card {
+    position: relative;
+    display: block;
+    width: 100%;
+    max-width: 224px;
+  }
+
+  .note-card.is-taken {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .note-card--music {
+    transform: translateY(-65px) rotate(17deg);
+  }
+
+  .note-card--fashion-design {
+    transform: translateY(65px) rotate(0deg);
+  }
+
+  .note-card--ceramics {
+    transform: translateY(-50px) rotate(-10deg);
+  }
+
+  .note-img {
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .note-img--selected {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .note-card:hover .note-img--selected,
+  .note-card:focus-visible .note-img--selected {
+    opacity: 1;
+  }
+
+  /* Hand grab overlay */
+  .hand-stage {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 100;
+    opacity: 0;
+  }
+
+  .hand-stage.is-active {
+    opacity: 1;
+  }
+
+  .hand-rig {
+    position: fixed;
+    top: 0;
+    left: 0;
+    will-change: transform;
+  }
+
+  .hand-flip {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hand-sprite {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.72));
+  }
+
+  .hand-sprite--closed {
+    opacity: 0;
+  }
+
+  .hand-stage.is-grabbed .hand-sprite--closed {
+    opacity: 1;
+  }
+
+  .hand-stage.is-grabbed #hand-open {
+    opacity: 0;
+  }
+
+  @media (max-width: 768px) {
+    .notes-row {
+      margin-top: 0;
+      grid-template-columns: 1fr;
+      gap: 3rem;
+    }
+
+    .note-card {
+      max-width: 184px;
+    }
+
+    .note-card--music {
+      transform: rotate(12deg);
+    }
+
+    .note-card--fashion-design {
+      transform: rotate(0deg);
+    }
+
+    .note-card--ceramics {
+      transform: rotate(-8deg);
+    }
+
+    .back-link {
+      top: 1.25rem;
+      left: 1.25rem;
+      font-size: 13px;
+    }
+  }
+</style>
+
+<script>
+  const stage = document.getElementById('hand-stage');
+  const rig = document.getElementById('hand-rig');
+  const flip = document.getElementById('hand-flip');
+  const cards = document.querySelectorAll<HTMLAnchorElement>('.note-card');
+
+  // Native cropped hand image dimensions & anchor geometry (791x971)
+  const IMG_W = 791;
+  const IMG_H = 971;
+  // Palm/grab center in normalized image coordinates (for unflipped left-to-right hand)
+  const PALM_U = 0.65;
+  const PALM_V = 0.31;
+  // Forearm vector from sleeve base (0.04, 0.86) to palm center (0.65, 0.31)
+  const ARM_DX = (0.65 - 0.04) * IMG_W;   // +482.51
+  const ARM_DY = (0.31 - 0.86) * IMG_H;   // -534.05
+  const ARM_LEN = Math.hypot(ARM_DX, ARM_DY);
+  const NATIVE_ANGLE = Math.atan2(ARM_DY, ARM_DX); // ~ -47.9 deg
+  const MIRRORED_ANGLE = Math.atan2(ARM_DY, -ARM_DX); // ~ -132.1 deg
+
+  let isAnimating = false;
+
+  const resetState = () => {
+    isAnimating = false;
+    stage?.classList.remove('is-active', 'is-grabbed');
+    cards.forEach((c) => c.classList.remove('is-taken'));
+  };
+
+  // Reset cleanly when returning via browser Back button (bfcache)
+  window.addEventListener('pageshow', resetState);
+
+  const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  cards.forEach((card) => {
+    card.addEventListener('click', async (event) => {
+      // Allow opening in new tab/window normally
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+        return;
+      }
+
+      event.preventDefault();
+      if (isAnimating || !stage || !rig || !flip) return;
+      isAnimating = true;
+
+      const targetUrl = card.href;
+      const side = card.dataset.side || 'center';
+      const rect = card.getBoundingClientRect();
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+
+      // Exact center of the clicked sticky note
+      const tx = rect.left + rect.width / 2;
+      const ty = rect.top + rect.height / 2;
+
+      // Entry origin along the bottom edge / bottom corners
+      let ox = vw * 0.5;
+      const oy = vh + 24;
+      let flipX = 1;
+
+      if (side === 'left') {
+        ox = -24;
+        flipX = 1;
+      } else if (side === 'right') {
+        ox = vw + 24;
+        flipX = -1;
+      } else {
+        ox = tx;
+        flipX = 1;
+      }
+
+      const dx = tx - ox;
+      const dy = ty - oy;
+      const reachDist = Math.hypot(dx, dy);
+      const ux = dx / reachDist;
+      const uy = dy / reachDist;
+
+      // Scale hand so palm fully covers the sticky note AND sleeve extends past viewport edge
+      const minWidthForCover = rect.width * 2.55;
+      const minWidthForReach = (reachDist + 130) * (IMG_W / ARM_LEN);
+      const handW = Math.max(minWidthForCover, minWidthForReach);
+      const handH = handW * (IMG_H / IMG_W);
+
+      const palmX = (flipX === 1 ? PALM_U : 1 - PALM_U) * handW;
+      const palmY = PALM_V * handH;
+
+      const targetAngle = Math.atan2(dy, dx);
+      const baseAngle = flipX === 1 ? NATIVE_ANGLE : MIRRORED_ANGLE;
+      const rotateDeg = ((targetAngle - baseAngle) * 180) / Math.PI;
+
+      // Distance needed to slide hand completely off-screen along the arm axis
+      const offscreenSlide = reachDist + Math.max(handW, handH) * 0.55;
+      const startX = -ux * offscreenSlide;
+      const startY = -uy * offscreenSlide;
+
+      // Position rig so its palm anchor sits directly on the card center when translated to (0,0)
+      rig.style.width = `${handW}px`;
+      rig.style.height = `${handH}px`;
+      rig.style.left = `${tx - palmX}px`;
+      rig.style.top = `${ty - palmY}px`;
+      rig.style.transformOrigin = `${palmX}px ${palmY}px`;
+      flip.style.transform = `scaleX(${flipX})`;
+
+      // Place hand off-screen with open fingers
+      rig.style.transition = 'none';
+      rig.style.transform = `translate3d(${startX}px, ${startY}px, 0) rotate(${rotateDeg}deg)`;
+      stage.classList.remove('is-grabbed');
+      stage.classList.add('is-active');
+
+      // Force layout before animating in
+      rig.getBoundingClientRect();
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const reachMs = reduced ? 160 : 340;
+      const holdMs = reduced ? 80 : 120;
+      const retractMs = reduced ? 160 : 330;
+
+      // 1. Open hand reaches in to cover the sticky note
+      rig.style.transition = `transform ${reachMs}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+      rig.style.transform = `translate3d(0px, 0px, 0) rotate(${rotateDeg}deg)`;
+      await wait(reachMs);
+
+      // 2. Swap to closed fist + vanish the clicked sticky note simultaneously
+      stage.classList.add('is-grabbed');
+      card.classList.add('is-taken');
+      await wait(holdMs);
+
+      // 3. Closed fist pulls back off-screen where it came from
+      rig.style.transition = `transform ${retractMs}ms cubic-bezier(0.55, 0, 1, 0.45)`;
+      rig.style.transform = `translate3d(${startX}px, ${startY}px, 0) rotate(${rotateDeg}deg)`;
+      await wait(retractMs + 20);
+
+      // 4. Navigate to the selected category subpage
+      window.location.href = targetUrl;
+    });
+  });
+</script>
